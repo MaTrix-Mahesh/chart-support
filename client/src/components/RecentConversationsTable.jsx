@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import EmptyState from './EmptyState';
 
 const statusStyles = {
   active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
@@ -19,9 +20,10 @@ const RecentConversationsTable = ({ data, loading }) => {
 
   if (!data?.length) {
     return (
-      <p className="py-12 text-center text-slate-500 dark:text-slate-400">
-        No conversations yet. Waiting for customers.
-      </p>
+      <EmptyState
+        title="No conversations yet"
+        subtitle="Waiting for customers to initiate support chats."
+      />
     );
   }
 

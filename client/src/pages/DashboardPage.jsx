@@ -3,6 +3,7 @@ import { MessageSquare, Clock, CheckCircle, Wifi } from 'lucide-react';
 import StatisticCard from '../components/StatisticCard';
 import RecentConversationsTable from '../components/RecentConversationsTable';
 import ErrorCard from '../components/ErrorCard';
+import AiInsightsCard from '../components/AiInsightsCard';
 import { chatApi } from '../services/api';
 import { useSocket } from '../context/SocketContext';
 import { getSocket } from '../services/socket';
@@ -72,6 +73,14 @@ const DashboardPage = () => {
     },
   ];
 
+  const aiChartData = [
+    { label: 'Active Chats', value: stats?.active ?? 0 },
+    { label: 'Waiting Customers', value: stats?.waiting ?? 0 },
+    { label: 'Closed Chats', value: stats?.closed ?? 0 },
+    { label: 'Resolved Today', value: stats?.resolvedToday ?? 0 },
+    { label: 'Total Conversations', value: conversations.length },
+  ];
+
   return (
     <div className="space-y-8 animate-fade-in">
       <div>
@@ -90,6 +99,14 @@ const DashboardPage = () => {
           />
         ))}
       </div>
+
+      {!loading && stats && (
+        <AiInsightsCard
+          chartTitle="Live Support Dashboard Overview"
+          chartType="bar"
+          data={aiChartData}
+        />
+      )}
 
       <section>
         <h2 className="mb-4 text-lg font-semibold text-slate-800 dark:text-slate-100">

@@ -1,92 +1,147 @@
-# Real-Time Chat Support for Electronics Repair Shop
+# Chart Support — Sprint 16 Release
 
-## Project Description
-A production‑ready real‑time chat support application tailored for an electronics repair shop. Staff can log in, view active, waiting, and closed chats, and engage with customers instantly via WebSocket communication.
+A production-ready real-time customer chat support application and analytics console tailored for an electronics repair shop. Built with the MERN stack and enhanced with server-side Google Gemini AI insights, standardized error handling, request validation, rate limiting, and responsive design.
 
 ## Features
-- Staff authentication (login / logout) with protected routes
-- Live dashboard showing chat statuses and connection health
-- Real‑time messaging with typing indicators, read/delivered status, timestamps
-- Automatic reconnection handling and offline support UI
-- Full input validation and XSS sanitisation (DOMPurify on client, xss on server)
-- Accessible UI (ARIA, keyboard navigation, focus styles)
-- Monochrome responsive design (black, white, gray) built with Tailwind CSS
-- Analytics logging for key user actions
-- Comprehensive loading, empty, and error states
+
+- **Real-Time Customer Support**: Live messaging with staff, customer queue management, and WebSockets powered by Socket.io.
+- **AI Chart Insights**: Server-side Google Gemini integration for automated analytical commentary, trend analysis, and actionable recommendations (`POST /api/ai/insights`).
+- **Standardized API & Error Handling**: Unified JSON responses for success (`{ success: true, ... }`) and errors (`{ success: false, message: "..." }`). Mongoose `CastError` handled cleanly with 400 Bad Request status.
+- **Request Validation**: Pre-controller body validation using `express-validator` to reject malformed data.
+- **Rate Limiting**: Protected endpoints using `express-rate-limit` (strict 10 requests per 15 min limit for AI operations, 20 per 15 min for auth, 200 per 15 min for standard APIs).
+- **Asynchronous UX & Mobile Navigation**: Skeletons, spinners, empty state illustrations, toast notifications via `react-hot-toast`, and responsive drawer navigation.
+
+---
 
 ## Tech Stack
-- **Frontend**: React (Vite), Tailwind CSS, React Router, Socket.io client, Axios, DOMPurify
-- **Backend**: Node.js, Express, Socket.io, CORS, Helmet, dotenv, express‑validator, xss, uuid
 
-## Installation
-```bash
-# Clone the repo
-git clone <repo-url>
-cd chart-support
+### Frontend
+- **Framework**: React 18 (Vite)
+- **Styling**: Tailwind CSS
+- **Icons**: Lucide React
+- **Notifications**: react-hot-toast
+- **Routing**: React Router DOM v6
+- **HTTP Client**: Axios with refresh token interceptors
+- **Real-time**: Socket.io Client
 
-# Install dependencies (frontend & backend)
-npm install        # installs root (includes workspaces)
-# Or install separately
-cd client && npm install && cd ../server && npm install
-```
+### Backend
+- **Runtime**: Node.js & Express.js
+- **Database**: MongoDB with Mongoose ODM
+- **Real-time**: Socket.io Server
+- **Security**: Helmet, CORS, XSS-Clean, Cookie Parser, JWT Auth, Express Rate Limit
+- **Validation**: express-validator
+
+### AI Microservice
+- **SDK**: Google Generative AI Node SDK (`@google/generative-ai`)
+- **Model**: Google Gemini 1.5 Flash
+
+---
 
 ## Environment Variables
-Create a `.env` file in `server/` based on `.env.example`:
-- `PORT` – server port (default 5000)
-- `JWT_SECRET` – secret for JWT tokens
-- `STAFF_USERNAME` – staff login username
-- `STAFF_PASSWORD` – staff login password (hashed in production)
 
-## Running Locally
+Create `.env` inside `server/` using the following schema (never commit secrets to version control):
+
+```env
+PORT=5000
+NODE_ENV=development
+JWT_SECRET=your_jwt_secret_here
+JWT_EXPIRES_IN=8h
+JWT_REFRESH_EXPIRES_IN=7d
+MONGODB_URI=mongodb://127.0.0.1:27017/chart-support
+CLIENT_URL=http://localhost:5173
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=password
+ADMIN_EMAIL=admin@chart-support.com
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+---
+
+## Local Setup
+
+### 1. Install Dependencies
 ```bash
-# Development (frontend + backend concurrently)
+# From workspace root
+npm install
+
+# Or separately
+cd server && npm install
+cd ../client && npm install
+```
+
+### 2. Run Development Server
+```bash
+# Run client and server concurrently from root
 npm run dev
-```
-- Frontend runs on `http://localhost:5173`
-- Backend runs on `http://localhost:5000`
 
-## Building for Production
+# Or run individually
+npm run dev:server   # Backend on http://localhost:5000
+npm run dev:client   # Frontend on http://localhost:5173
+```
+
+---
+
+## AI Endpoint Specification
+
+### `POST /api/ai/insights`
+
+Requires JWT Authorization header (`Bearer <token>`).
+
+#### Sample Request Payload:
+```json
+{
+  "chartTitle": "Support Performance & Metrics",
+  "chartType": "bar",
+  "data": [
+    { "label": "Active Chats", "value": 5 },
+    { "label": "Waiting Customers", "value": 2 },
+    { "label": "Closed Chats", "value": 18 },
+    { "label": "Resolved Today", "value": 12 },
+    { "label": "Total Messages", "value": 142 }
+  ]
+}
+```
+
+#### Sample Response (200 OK):
+```json
+{
+  "success": true,
+  "data": {
+    "summary": "Support resolution performance is strong with 18 closed chats and high overall message volume.",
+    "insights": [
+      "Closed chats represent the majority of customer interactions.",
+      "Waiting customer queue remains low at 2 pending requests.",
+      "High message density per chat indicates thorough staff support."
+    ],
+    "recommendation": "Maintain active staffing during peak morning hours to keep wait times low."
+  }
+}
+```
+
+#### Error Responses:
+- `400 Bad Request`: Validation failure or missing chart data.
+- `401 Unauthorized`: Missing or invalid JWT token.
+- `429 Too Many Requests`: Exceeded 10 requests per 15 minutes limit.
+- `500 Internal Server Error`: Unconfigured API key or AI parsing error.
+
+---
+
+## Production Build & Deployment
+
 ```bash
-npm run build   # builds the Vite frontend
-npm start       # starts the Express server serving the built assets
+# Build Vite frontend assets
+npm run build
+
+# Start production server (serves client static assets)
+npm start
 ```
 
-## Project Structure
-```
-chart-support/
-├─ client/                # React app
-│  ├─ src/
-│  │  ├─ components/     # UI components
-│  │  ├─ pages/           # Route pages
-│  │  ├─ context/         # Auth & Socket contexts
-│  │  ├─ hooks/           # Custom hooks
-│  │  ├─ services/        # API & socket services
-│  │  ├─ utils/           # Helpers (validation, analytics)
-│  │  └─ App.jsx
-│  ├─ public/
-│  └─ vite.config.js
-├─ server/                # Express + Socket.io server
-│  ├─ src/
-│  │  ├─ config/          # dotenv config
-│  │  ├─ middleware/      # auth, error handler, validation
-│  │  ├─ routes/           # auth & chat routes
-│  │  ├─ controllers/      # request handlers
-│  │  ├─ models/          # data models (in‑memory)
-│  │  ├─ sockets/         # socket.io events
-│  │  └─ index.js          # entry point
-│  └─ .env.example
-├─ .gitignore
-├─ README.md
-└─ package.json          # optional workspace root
-```
+### Deployment Configuration:
+- **Frontend**: Deployed to Vercel (or served static via Express in production mode).
+- **Backend**: Deployed to Render / Railway with MongoDB Atlas URI and `GEMINI_API_KEY` environment variables configured.
 
-## Analytics
-The app logs key actions (login, logout, send message, delete message, open chat) to the console. Replace with a real analytics service as needed.
-
-## Accessibility
-- All interactive elements have ARIA labels.
-- Keyboard navigation supported (Tab, Enter to send, Escape to close popups).
-- Focus outlines are visible.
+---
 
 ## License
-MIT © 2026
+
+MIT © 2026 Chart Support

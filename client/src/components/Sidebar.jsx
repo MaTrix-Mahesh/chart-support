@@ -10,10 +10,10 @@ import {
 
 const items = [
   { name: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
-  { name: 'Live Chats', to: '/dashboard', icon: MessageSquare },
-  { name: 'Customers', to: '/dashboard', icon: Users },
-  { name: 'Analytics', to: '/dashboard', icon: BarChart3 },
-  { name: 'Settings', to: '/dashboard', icon: Settings },
+  { name: 'Live Chats', to: '/chats', icon: MessageSquare },
+  { name: 'Customers', to: '/customers', icon: Users },
+  { name: 'Analytics', to: '/analytics', icon: BarChart3 },
+  { name: 'Settings', to: '/settings', icon: Settings },
 ];
 
 const Sidebar = ({ mobileOpen, onClose }) => {
@@ -27,7 +27,7 @@ const Sidebar = ({ mobileOpen, onClose }) => {
       </div>
       {items.map((item) => {
         const Icon = item.icon;
-        const isActive = location.pathname === item.to;
+        const isActive = location.pathname === item.to || (item.to === '/chats' && location.pathname.startsWith('/chat/'));
         return (
           <Link
             key={item.name}

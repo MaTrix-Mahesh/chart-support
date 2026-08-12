@@ -17,6 +17,7 @@ const { seedDefaultAdmin } = require('./services/seedService');
 const authRoutes = require('./routes/auth');
 const chatRoutes = require('./routes/chat');
 const userRoutes = require('./routes/user');
+const aiRoutes = require('./routes/ai');
 const socketHandler = require('./socket');
 
 const app = express();
@@ -48,6 +49,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/ai', aiRoutes);
 
 if (config.nodeEnv === 'production') {
   const clientDist = path.join(__dirname, '../../client/dist');

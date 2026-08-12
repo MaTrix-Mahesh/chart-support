@@ -5,7 +5,7 @@ const apiLimiter = rateLimit({
   max: 200,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: 'Too many requests, please try again later.' },
+  message: { success: false, message: 'Too many requests. Please try again later.' },
 });
 
 const authLimiter = rateLimit({
@@ -13,7 +13,15 @@ const authLimiter = rateLimit({
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { message: 'Too many login attempts, please try again later.' },
+  message: { success: false, message: 'Too many login attempts. Please try again later.' },
 });
 
-module.exports = { apiLimiter, authLimiter };
+const aiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many requests. Please try again later.' },
+});
+
+module.exports = { apiLimiter, authLimiter, aiLimiter };

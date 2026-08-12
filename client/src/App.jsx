@@ -7,6 +7,10 @@ import ToastProvider from "./components/ToastProvider";
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
+import LiveChatsPage from './pages/LiveChatsPage';
+import CustomersPage from './pages/CustomersPage';
+import AnalyticsPage from './pages/AnalyticsPage';
+import SettingsPage from './pages/SettingsPage';
 import ChatPage from './pages/ChatPage';
 import NotFoundPage from './pages/NotFoundPage';
 import Navbar from './components/Navbar';
@@ -67,6 +71,10 @@ function AppRoutes() {
       >
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/chats" element={<LiveChatsPage />} />
+        <Route path="/customers" element={<CustomersPage />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="/chat/:chatId" element={<ChatPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />

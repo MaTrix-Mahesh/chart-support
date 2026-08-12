@@ -64,4 +64,8 @@ export const userApi = {
   getOnline: () => api.get('/users/online'),
 };
 
+export const aiApi = {
+  getInsights: (payload) => api.post('/ai/insights', payload),
+};
+
 export default api;
